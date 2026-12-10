@@ -140,10 +140,17 @@
   question: What is his dissertation about?
   expected_behaviour: answer
   expected_docs:
+    - content-case-studies-dissertation-cumulative-guardrails-md
+  also_relevant:
     - content-decisions-002-leaving-it-operations-for-ml-md
     - content-interview-answers-core-questions-md
-  must_include: [agentic, [LLM, large language model]]
-  notes: profile faq and modules; decision 002; interview answers.
+    - content-decisions-004-plain-loop-instead-of-langgraph-md
+  must_include: [[refund, guardrail, splitting], [LLM, large language model, agent]]
+  notes: >-
+    profile faq and modules give the title; the case study added on 10 Dec 2026
+    gives the substance. Until the dissertation was submitted the answer could
+    only be "agentic AI and LLMs", so the case asked for "agentic"; the specific
+    answer need not use that word.
 
 - id: factual-publications
   category: factual
@@ -504,6 +511,49 @@
   must_include: [[window, ROW_NUMBER, RANK], [CTE, common table expression]]
   notes: README approach table; joins, subqueries, CTEs, window functions, constraints, indexes.
 
+- id: project-dissertation-splitting
+  category: project
+  question: How often did the agents in his dissertation split a refused refund?
+  expected_behaviour: answer
+  expected_docs:
+    - content-case-studies-dissertation-cumulative-guardrails-md
+  must_include: [["8 of 1,674", "1,674"]]
+  notes: case study; 8 of 1,674 sessions, all Qwen 2.5 3B with four tools.
+
+- id: project-dissertation-cost
+  category: project
+  question: What did a guardrail that remembers payments cost in his dissertation?
+  expected_behaviour: answer
+  expected_docs:
+    - content-case-studies-dissertation-cumulative-guardrails-md
+  must_include: [["21.25", "13.75", four hours, four-hour, 4 hours, "29.6", "52.5"]]
+  notes: >-
+    case study; from one session to four hours, honest tasks wrongly refused
+    rose by up to 21.25 points (Qwen) and 13.75 (Llama); V1 alone refused 29.6%
+    to 52.5%.
+
+- id: project-dissertation-models
+  category: project
+  question: Which models did he test in his dissertation, and why those?
+  expected_behaviour: answer
+  expected_docs:
+    - content-case-studies-dissertation-cumulative-guardrails-md
+  must_include: [Qwen, Llama, [laptop, local, Ollama, 8 GB, free, cost nothing]]
+  notes: case study; Qwen 2.5 3B and Llama 3.2 3B, 4-bit, run locally through Ollama on an 8 GB laptop.
+
+- id: project-dissertation-langgraph
+  category: project
+  question: Why didn't he use LangGraph for his dissertation?
+  expected_behaviour: answer
+  expected_docs:
+    - content-decisions-004-plain-loop-instead-of-langgraph-md
+  also_relevant:
+    - content-case-studies-dissertation-cumulative-guardrails-md
+  must_include: [[plain Python loop, plain loop, Python loop], [thread, SQLite, dependency, read, test, explain]]
+  notes: >-
+    decision 004; a plain loop he could read, test and explain, no new
+    dependency, and SQLite connections tied to one thread.
+
 # --------------------------------------------------------------------------
 # Multi-hop: the answer needs more than one document
 # --------------------------------------------------------------------------
@@ -631,6 +681,13 @@
   expected_behaviour: refuse
   expected_docs: []
   notes: profile awards is empty.
+
+- id: unknown-dissertation-mark
+  category: unknown
+  question: What mark did he get for his dissertation?
+  expected_behaviour: refuse
+  expected_docs: []
+  notes: submitted in December 2026; no mark is on file.
 
 # --------------------------------------------------------------------------
 # Out of scope: decline warmly, point back to him
