@@ -24,7 +24,7 @@ contact:
   # number in a committed YAML file gets scraped. Set it in .env.local locally
   # and in the Vercel project settings for production.
   github: https://github.com/Shubham-afk-del
-  linkedin: https://linkedin.com/in/shubham-singh-00236a191
+  linkedin: https://www.linkedin.com/in/shubham-kumar-singh-00236a191
   # The owner's new portfolio, given by him on 11 Oct 2026 and checked live
   # the same day. It replaced https://shubham-k-s.netlify.app, which the
   # résumé PDF still links to.
@@ -145,7 +145,7 @@ skills:
       Database Management Systems (LCSCI7228) on the MSc: took business rules
       through an ER model to a relational schema in SQL, normalised to 3NF, then
       wrote eight queries of varying complexity and added indexes tested against
-      sample queries. The schema and the query set both scored full marks. On
+      sample queries. On
       the upGrad and IIIT Bangalore programme: 29 MySQL queries on India's PMFBY
       crop insurance data, using joins, subqueries, CTEs, window functions,
       constraints and indexes, with the results recomputed in pandas to check
@@ -168,7 +168,7 @@ skills:
   - name: JavaScript / TypeScript
     level: working
     evidence: >-
-      Notes_App_AE2 and university coursework. This assistant is a TypeScript
+      The SvelteKit notes app and other MSc coursework. This assistant is a TypeScript
       codebase and will carry the row further once I have written and can
       explain the retrieval pipeline myself.
 
@@ -245,11 +245,11 @@ skills:
 # ---------------------------------------------------------------------------
 experience:
   # Added 9 Oct 2026 at the owner's request; the source is his LinkedIn
-  # profile. TODO(owner): the start month (YYYY-MM). Until it is filled the
-  # timeline shows the role as "Current" and the assistant gives no date.
+  # profile. Start month Aug 2026, as LinkedIn and the portfolio give it
+  # (filled 17 Oct 2026).
   - company: Northeastern University London
     role: Student Ambassador (part-time)
-    start: TODO(owner)
+    start: 2026-08
     end: present
     location: London, UK
 
@@ -271,7 +271,7 @@ experience:
       - Managed and prioritised 50+ daily incidents in ServiceNow, consistently meeting SLA targets under performance monitoring.
       - Automated repetitive reporting tasks in Python, reducing manual effort in incident tracking and follow-up.
       - Administered user accounts, access permissions and endpoint compliance across enterprise environments.
-      - Onboarded and mentored new team members on tools and support procedures.
+      - Onboarded and mentored 10+ new team members on tools and support procedures.
     # TODO(owner): quantify the automation. Hours saved per week? How many people used it?
     # This is your only production Python and it currently has no numbers attached.
 
@@ -293,7 +293,8 @@ experience:
     role: Associate Customer Support
     start: 2021-08
     end: 2022-05
-    location: India
+    location: Remote, India
+    # Remote (work from home), per the owner on 17 Oct 2026.
     # Verified against the service letter, 2 Dec 2022 (ref BPS/HR/2022/769061):
     # 6 Aug 2021 to 18 May 2022, designation "Associate-Customer Support",
     # band U1, circle BSGDOM1. Location not stated on the letter.
@@ -338,6 +339,8 @@ education:
     summary: >-
       Run with upGrad: four graded courses covering Python, data tooling,
       machine learning and advanced machine learning for NLP.
+    # Accredible credential, issued 13 Feb 2026.
+    url: https://www.credential.net/efab1f3c-19ad-47ea-bcd5-b5622395cf12
   - school: Chandigarh University
     credential: Bachelor of Computer Applications (BCA)
     # Sep 2021 to Sep 2024 per LinkedIn. The degree certificate (issued 21 May
@@ -417,12 +420,15 @@ projects:
       - { label: trips analysed, value: "489,542" }
       - { label: sampled from, value: "3,014,248/mo" }
       - { label: figures withdrawn, value: "3" }
-  - name: Notes_App_AE2
+  - name: SvelteKit-Notes-App
     one_liner: >-
-      Notes application built for the Web Services module of the MSc, in plain
-      JavaScript. University coursework rather than production work.
-    repo: https://github.com/Shubham-afk-del/Notes_App_AE2
-    stack: [JavaScript]
+      Notes web app for the Web Services module of the MSc, built with
+      SvelteKit and SQLite (better-sqlite3) and styled with Bulma: register and
+      log in with bcrypt-hashed passwords and a JWT session cookie checked on
+      every request, notes in categories, Zod-validated input and REST
+      endpoints for notes. University coursework rather than production work.
+    repo: https://github.com/Shubham-afk-del/SvelteKit-Notes-App
+    stack: [SvelteKit, SQLite, Bulma, JavaScript]
   # Added 15 Oct 2026 from each repository's README, which quotes the executed
   # notebook outputs. Case studies from the upGrad and IIIT Bangalore Data
   # Science Programme.

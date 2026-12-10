@@ -551,7 +551,9 @@
     - content-decisions-002-leaving-it-operations-for-ml-md
     - content-interview-answers-core-questions-md
   must_include: [Northeastern]
-  notes: two years of part-time study, then the access-request tool, then the move to London.
+  notes: >-
+    the IIIT Bangalore programme alongside the job (Jan to Oct 2025), then the
+    access-request tool, then the move to London.
 
 - id: multi-capgemini-tools
   category: multi_hop

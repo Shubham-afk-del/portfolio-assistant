@@ -14,10 +14,11 @@ or more incidents a day against SLA and administering Active Directory and
 endpoint compliance across enterprise environments. The role was stable and I was
 good at it.
 
-Two things had changed underneath that. I had been studying through the IIIT
-Bangalore Data Science programme alongside the job, which finished with the NLP
-specialisation in October 2025, so the interest was two years old rather than
-sudden. And I had built the access-request tool described in
+Two things had changed underneath that. From January 2025 I studied through the
+IIIT Bangalore Data Science programme alongside the job, finishing with the NLP
+specialisation in October 2025, so my interest in AI was not sudden, and studying part time had
+given me certificates rather than shipped systems. And I had built
+the access-request tool described in
 [001](001-human-approval-before-directory-writes.md). That tool was the first
 time the work felt like engineering a system rather than operating one, and I
 wanted considerably more of that than the role contained.
@@ -35,8 +36,9 @@ engineering are slow and usually need the credential I did not have. I would hav
 spent two years waiting for permission.
 
 **Keep studying part time and stay employed.** Cheaper and lower risk, and it is
-what I had already been doing for two years. It had produced certificates rather
-than shipped systems, which told me the constraint was time and not motivation.
+what I had already been doing: my BCA and then the IIIT Bangalore programme, both
+alongside full-time work. It had produced certificates rather than shipped
+systems, which told me the constraint was time and not motivation.
 
 **Self-study and apply directly.** No tuition, no visa cost, no relocation. I
 rejected it because I had no production ML to point at, and without either a

@@ -12,9 +12,9 @@ say in a room are the same thing.
 
 Two things, and the second one matters more.
 
-I had been studying through the IIIT Bangalore Data Science programme alongside
-the Capgemini job, finishing with the NLP specialisation in October 2025, so the
-interest was two years old rather than a sudden decision.
+From January 2025 I studied through the IIIT Bangalore Data Science programme
+alongside the Capgemini job, finishing with the NLP specialisation in October
+2025, so it was not a sudden decision.
 
 The part that actually moved me was what I kept seeing in the queue. Problems
 that took days to resolve by hand were problems a system could solve, and I
@@ -71,9 +71,10 @@ result, and I had an unexplained six-point gap sitting in my notebook for a year
 
 ## You're mid-MSc. How would you handle a role alongside study?
 
-I did exactly this for two years. The IIIT Bangalore programme ran alongside a
-full-time Senior Analyst role at Capgemini and finished in October 2025, while I
-was still handling the daily incident queue.
+I have done exactly this, twice. My BCA ran alongside full-time work, and the
+IIIT Bangalore programme ran from January to October 2025 alongside a full-time
+Senior Analyst role at Capgemini, while I was still handling the daily incident
+queue.
 
 So it is evidence rather than a promise. My visa permits 20 hours a week in term
 time and full time during university holidays, and I would rather agree a
