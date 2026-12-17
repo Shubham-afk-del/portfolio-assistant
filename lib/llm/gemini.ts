@@ -196,6 +196,8 @@ export async function* readStream(response: Response): AsyncGenerator<string> {
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
   let finish: string | undefined;
+  // How much of the answer arrived, so a break says where it happened.
+  let received = 0;
 
   function* parse(event: string): Generator<string> {
     for (const line of event.split(/\r?\n/)) {
@@ -203,12 +205,19 @@ export async function* readStream(response: Response): AsyncGenerator<string> {
       const chunk = JSON.parse(line.slice(5)) as GenerateResponse;
       finish = chunk.candidates?.[0]?.finishReason ?? finish;
       const text = textOf(chunk);
+      received += text.length;
       if (text !== "") yield text;
     }
   }
 
   for (;;) {
-    const { done, value } = await reader.read();
+    let read: ReadableStreamReadResult<string>;
+    try {
+      read = await reader.read();
+    } catch (error) {
+      throw new ProviderError(`gemini stream dropped after ${String(received)} characters: ${String(error)}`, 502, false);
+    }
+    const { done, value } = read;
     if (done) break;
     buffer += value;
     for (let end = /\r?\n\r?\n/.exec(buffer); end !== null; end = /\r?\n\r?\n/.exec(buffer)) {
@@ -226,10 +235,10 @@ export async function* readStream(response: Response): AsyncGenerator<string> {
   // under "high demand"). MAX_TOKENS still leaves a usable, if clipped,
   // answer; a safety or recitation stop does not.
   if (finish === undefined) {
-    throw new ProviderError("gemini stream ended without a finish reason", 502, false);
+    throw new ProviderError(`gemini stream ended without a finish reason after ${String(received)} characters`, 502, false);
   }
   if (finish !== "STOP" && finish !== "MAX_TOKENS") {
-    throw new ProviderError(`gemini stopped the answer: ${finish}`, 502, false);
+    throw new ProviderError(`gemini stopped the answer: ${finish}, after ${String(received)} characters`, 502, false);
   }
 }
 

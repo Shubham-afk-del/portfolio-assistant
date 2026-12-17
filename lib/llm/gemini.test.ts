@@ -43,3 +43,26 @@ test("an answer clipped at the token limit is still usable", async () => {
 test("a safety stop is an error, not an answer", async () => {
   await assert.rejects(read(event("Some text", "SAFETY")), /gemini stopped the answer: SAFETY/);
 });
+
+test("a connection that drops mid-answer says how far the answer got", async () => {
+  let pulls = 0;
+  const body = new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      pulls += 1;
+      if (pulls === 1) {
+        controller.enqueue(new TextEncoder().encode(event("Some text")));
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      controller.error(new TypeError("terminated"));
+    },
+  });
+  const parts: string[] = [];
+  await assert.rejects(
+    (async () => {
+      for await (const part of readStream(new Response(body))) parts.push(part);
+    })(),
+    (error: unknown) => error instanceof ProviderError && /dropped after 9 characters: TypeError: terminated/.test(error.message),
+  );
+  assert.deepEqual(parts, ["Some text"]);
+});
