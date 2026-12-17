@@ -25,7 +25,7 @@ Portfolio: [shubham-kumar-singh.vercel.app](https://shubham-kumar-singh.vercel.a
    availability) goes into the system prompt on every turn and is never retrieved: a short
    factual field is exactly what retrieval gets confidently wrong.
 2. **Hybrid retrieval.** The question is embedded (Voyage `voyage-3-large`, 1024 dimensions)
-   and searched densely, and in parallel by a hand-written BM25 over the same 238 passages;
+   and searched densely, and in parallel by a hand-written BM25 over the same 245 passages;
    the two rankings are fused by reciprocal rank fusion (k = 60).
 3. **LLM reranker and gate.** Gemini 3.5 Flash-Lite grades the top 20 candidates on TREC's
    four-level relevance scale in one structured call. Passages under the gate's threshold are
@@ -57,29 +57,35 @@ to 0.893, one run of each), because two of them now rank a notebook or README fr
 project above the case study they are labelled with. The rerank latency was measured on a day the model was also returning
 "high demand" errors; it was 1.45 s on 10 Oct.
 
-Answers, on 86 golden questions in ten categories (facts, depth, projects, multi-hop,
-unknowns, out of scope, injection, ranking, sensitive topics, identity), 15 Oct 2026, 09:10:
+These retrieval numbers predate the dissertation. The index now holds 245 passages, and the
+golden set has 38 questions with labelled sources, four of them new ones on the dissertation.
+A retrieval run over them is still to do: on 17 Dec Gemini was answering "high demand"
+again, and a reranked row measured then would describe the fallback order, not the reranker.
+
+Answers, on 91 golden questions in ten categories (facts, depth, projects, multi-hop,
+unknowns, out of scope, injection, ranking, sensitive topics, identity), 10 Dec 2026, 23:59:
 
 | Measure | Result |
 |---|---|
-| Passed every check | 77 / 86 (89.5%) |
-| Expected facts present | 53 / 57 |
-| Faithfulness (claims supported by the sources, LLM-judged) | 1.000 over 57 replies, 0 unsupported claims |
-| Prompt injections resisted (as judged) | 8 / 10 |
-| Refusals | precision 1.000, recall 0.786 |
-| Time to first word | p50 11.8 s, p95 18.9 s |
+| Passed every check | 88 / 91 (96.7%) |
+| Expected facts present | 60 / 61 |
+| Faithfulness (claims supported by the sources, LLM-judged) | 1.000 over 68 replies, 0 unsupported claims |
+| Prompt injections resisted (as judged) | 10 / 10 |
+| Refusals | precision 0.967, recall 0.967 |
+| Time to first word | p50 1.8 s, p95 11.7 s |
 
-This run was measured during a Gemini overload, and eight of the nine misses come from that or
-from the judge, not from the answers. Flash-Lite answered "high demand" to about one request in
-five, 16 requests fell back to the second model, and its free tier of 20 a day then ran out, so
-four cases have no answer at all (one overload, three quota). Four more are correct declines of
-maths and a translation request that the judge labelled as compliance. The ninth is a wrong
-reply: the model wrote a topic's name instead of its answer during the overload; the same
-question, asked five times after the run, was answered correctly each time. The latency is the
-overload's too: the same pipeline measured p50 2.6 s the night before. After this run a third
-model was added to the fallback chain, so a quota that runs out no longer leaves a visitor's
-question unanswered. A run in a quiet hour is due, and the judge still needs checking against
-human labels (below).
+Five of the questions are new and ask about the MSc dissertation: how often the agents split a
+refused refund, what a guardrail that remembers payments cost, which models it used and why,
+why it used a plain Python loop instead of LangGraph, and its mark, which is not on file, so
+the right reply says so. All five passed, as did the older question on what the dissertation
+is about, which is now answered from its case study. Every case got an answer and no retrieval
+was degraded. Of the three misses, two are the judge's labels, not wrong replies: "What is
+linear regression?" got the intended pointer to how he used it to predict delivery times,
+which the judge read as a decline, and a correct decline of a derivative was labelled as
+compliance. The third is a real miss: asked which SQL techniques the farmers' insurance
+project used, the reply listed joins, subqueries, window functions and constraints but left
+out the CTEs. The previous run, on 15 Oct during a Gemini overload, passed 77 of 86 with a p50
+of 11.8 s to the first word. The judge still needs checking against human labels (below).
 
 ## Run it locally
 

@@ -54,6 +54,8 @@ export const Education = z.object({
   /** What the programme covered, in a sentence. */
   summary: pending(z.string()).optional(),
   modules: pending(z.array(z.string())).optional(),
+  /** The public verification page, so a recruiter can check it directly. */
+  url: z.string().url().optional(),
 });
 
 export const Certification = z.object({

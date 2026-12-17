@@ -24,7 +24,7 @@ contact:
   # number in a committed YAML file gets scraped. Set it in .env.local locally
   # and in the Vercel project settings for production.
   github: https://github.com/Shubham-afk-del
-  linkedin: https://linkedin.com/in/shubham-singh-00236a191
+  linkedin: https://www.linkedin.com/in/shubham-kumar-singh-00236a191
   # The owner's new portfolio, given by him on 11 Oct 2026 and checked live
   # the same day. It replaced https://shubham-k-s.netlify.app, which the
   # résumé PDF still links to.
@@ -96,7 +96,10 @@ summary: >-
   approve, and that is where the interest in AI systems started. I'm now doing an
   MSc in Artificial Intelligence and Computer Science at Northeastern University
   London, with an NLP specialisation from IIIT Bangalore completed in October
-  2025. I have not shipped machine learning in a production role, so this
+  2025. My dissertation, submitted in December 2026, measured whether LLM agents
+  split a refused refund into smaller permitted ones and what a guardrail that
+  remembers payments costs in honest work. I have not shipped machine learning
+  in a production role, so this
   assistant is the work sample: built in the open, with its retrieval quality
   measured rather than asserted.
 
@@ -145,7 +148,7 @@ skills:
       Database Management Systems (LCSCI7228) on the MSc: took business rules
       through an ER model to a relational schema in SQL, normalised to 3NF, then
       wrote eight queries of varying complexity and added indexes tested against
-      sample queries. The schema and the query set both scored full marks. On
+      sample queries. On
       the upGrad and IIIT Bangalore programme: 29 MySQL queries on India's PMFBY
       crop insurance data, using joins, subqueries, CTEs, window functions,
       constraints and indexes, with the results recomputed in pandas to check
@@ -168,7 +171,7 @@ skills:
   - name: JavaScript / TypeScript
     level: working
     evidence: >-
-      Notes_App_AE2 and university coursework. This assistant is a TypeScript
+      The SvelteKit notes app and other MSc coursework. This assistant is a TypeScript
       codebase and will carry the row further once I have written and can
       explain the retrieval pipeline myself.
 
@@ -220,10 +223,15 @@ skills:
   - name: Agentic AI
     level: working
     evidence: >-
-      Building now, as the subject of my MSc dissertation (LDSCI7237, agentic AI
-      and large language models) at Northeastern University London. This
-      assistant is next: an agent loop that decides when to search my documents
-      again before answering is its planned next stage.
+      My MSc dissertation (LDSCI7237, submitted December 2026) measured tool-using
+      LLM agents in a simulated refund desk: every call the agent proposed went
+      through an interception layer to a guardrail written as fixed code and into
+      an SQLite audit log. In 1,674 sessions with Qwen 2.5 3B and Llama 3.2 3B, a
+      refused refund was split into permitted payments in 8, all Qwen's, and a
+      cumulative limit's cost in honest work rose by up to 21.25 points as its
+      window grew. This assistant
+      is next: an agent loop that decides when to search my documents again before
+      answering is its planned next stage.
 
   - name: Retrieval-augmented generation (RAG)
     level: working
@@ -245,11 +253,11 @@ skills:
 # ---------------------------------------------------------------------------
 experience:
   # Added 9 Oct 2026 at the owner's request; the source is his LinkedIn
-  # profile. TODO(owner): the start month (YYYY-MM). Until it is filled the
-  # timeline shows the role as "Current" and the assistant gives no date.
+  # profile. Start month Aug 2026, as LinkedIn and the portfolio give it
+  # (filled 17 Oct 2026).
   - company: Northeastern University London
     role: Student Ambassador (part-time)
-    start: TODO(owner)
+    start: 2026-08
     end: present
     location: London, UK
 
@@ -271,7 +279,7 @@ experience:
       - Managed and prioritised 50+ daily incidents in ServiceNow, consistently meeting SLA targets under performance monitoring.
       - Automated repetitive reporting tasks in Python, reducing manual effort in incident tracking and follow-up.
       - Administered user accounts, access permissions and endpoint compliance across enterprise environments.
-      - Onboarded and mentored new team members on tools and support procedures.
+      - Onboarded and mentored 10+ new team members on tools and support procedures.
     # TODO(owner): quantify the automation. Hours saved per week? How many people used it?
     # This is your only production Python and it currently has no numbers attached.
 
@@ -293,7 +301,8 @@ experience:
     role: Associate Customer Support
     start: 2021-08
     end: 2022-05
-    location: India
+    location: Remote, India
+    # Remote (work from home), per the owner on 17 Oct 2026.
     # Verified against the service letter, 2 Dec 2022 (ref BPS/HR/2022/769061):
     # 6 Aug 2021 to 18 May 2022, designation "Associate-Customer Support",
     # band U1, circle BSGDOM1. Location not stated on the letter.
@@ -325,7 +334,11 @@ education:
       - LDSCI7234 Programming for Data Applications
       - LDSCI7236 Theory & Applications of Data Analytics
       - LPHIL7252 Artificial Intelligence & Data Ethics
-      - LDSCI7237 Artificial Intelligence Dissertation (agentic AI and LLMs)
+      # Title and date from the submitted dissertation PDF (10 Dec 2026).
+      - >-
+        LDSCI7237 Artificial Intelligence Dissertation, "The Price of
+        Remembering: Refund Splitting and the Cost of Cumulative Guardrails in
+        LLM Agents", submitted December 2026
   - school: IIIT Bangalore
     # The credential as the certificate names it (awarded 28 Oct 2025). The
     # grade is the CGPA on the upGrad scorecard (22 credits); the scorecard
@@ -338,6 +351,8 @@ education:
     summary: >-
       Run with upGrad: four graded courses covering Python, data tooling,
       machine learning and advanced machine learning for NLP.
+    # Accredible credential, issued 13 Feb 2026.
+    url: https://www.credential.net/efab1f3c-19ad-47ea-bcd5-b5622395cf12
   - school: Chandigarh University
     credential: Bachelor of Computer Applications (BCA)
     # Sep 2021 to Sep 2024 per LinkedIn. The degree certificate (issued 21 May
@@ -417,12 +432,15 @@ projects:
       - { label: trips analysed, value: "489,542" }
       - { label: sampled from, value: "3,014,248/mo" }
       - { label: figures withdrawn, value: "3" }
-  - name: Notes_App_AE2
+  - name: SvelteKit-Notes-App
     one_liner: >-
-      Notes application built for the Web Services module of the MSc, in plain
-      JavaScript. University coursework rather than production work.
-    repo: https://github.com/Shubham-afk-del/Notes_App_AE2
-    stack: [JavaScript]
+      Notes web app for the Web Services module of the MSc, built with
+      SvelteKit and SQLite (better-sqlite3) and styled with Bulma: register and
+      log in with bcrypt-hashed passwords and a JWT session cookie checked on
+      every request, notes in categories, Zod-validated input and REST
+      endpoints for notes. University coursework rather than production work.
+    repo: https://github.com/Shubham-afk-del/SvelteKit-Notes-App
+    stack: [SvelteKit, SQLite, Bulma, JavaScript]
   # Added 15 Oct 2026 from each repository's README, which quotes the executed
   # notebook outputs. Case studies from the upGrad and IIIT Bangalore Data
   # Science Programme.
@@ -467,6 +485,24 @@ projects:
     metrics:
       - { label: queries, value: "29" }
       - { label: district-year records, value: "1,870" }
+  # Added 10 Dec 2026 from the submitted dissertation PDF. The harness was
+  # submitted with it and is not public yet, so there is no repo link.
+  - name: MSc dissertation (cumulative guardrails for LLM agents)
+    one_liner: >-
+      "The Price of Remembering: Refund Splitting and the Cost of Cumulative
+      Guardrails in LLM Agents", Northeastern University London, December 2026.
+      In a simulated refund desk with two small local models, a refused £500
+      refund was split into smaller permitted payments in 8 of 1,674 sessions,
+      six of them across different tools. A cumulative limit held a scripted splitter to
+      £150 instead of £500, but the longer it remembered, the more honest
+      customers it refused: up to 21.25 points more for Qwen 2.5 3B from one
+      session to four hours.
+    stack: [Python, Ollama, SQLite, pytest]
+    case_study: content/case-studies/dissertation-cumulative-guardrails.md
+    metrics:
+      - { label: sessions (splitting runs), value: "1,674" }
+      - { label: sessions (cost runs), value: "5,856" }
+      - { label: tests, value: "1,216" }
   - name: This assistant
     one_liner: >-
       This site. A retrieval-grounded assistant that answers recruiters'
@@ -488,10 +524,12 @@ publications: []
 faq:
   - q: What is your dissertation on?
     a: >-
-      Agentic AI and large language models, for the MSc dissertation module
-      LDSCI7237 at Northeastern University London. It is the same ground as this
-      assistant, which is built as an agent over a retrieval pipeline, so the
-      dissertation and the build inform each other.
+      "The Price of Remembering: Refund Splitting and the Cost of Cumulative
+      Guardrails in LLM Agents", for the MSc dissertation module LDSCI7237 at
+      Northeastern University London, submitted in December 2026. It asks
+      whether AI agents that issue refunds split a refused refund into smaller
+      payments that a per-action limit allows, and what a guardrail that
+      remembers payments costs in legitimate work as its window changes.
   # TODO(owner): add more as recruiters reveal what they actually ask
 
 # ---------------------------------------------------------------------------
