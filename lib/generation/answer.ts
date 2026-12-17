@@ -1,6 +1,6 @@
 import { GENERATION, GUARDS } from "@/lib/config";
 import type { Deadline } from "@/lib/guards/deadline";
-import { stream, type ChatTurn } from "@/lib/llm";
+import { answerBefore, stream, type AnswerEvent, type ChatTurn, type GenerateRequest } from "@/lib/llm";
 import { getProfile } from "@/lib/profile";
 import type { RetrievalResult, RetrievedHit } from "@/lib/retrieval/pipeline";
 import { asksWhatYouAre } from "./identity";
@@ -27,21 +27,28 @@ import type { Scope } from "./scope";
  * a note saying so beside it. Without a verdict, because the check failed or
  * was not run, the system prompt's own scope rule still applies.
  */
-export function streamAnswer({
-  question,
-  history,
-  retrieval,
-  scope,
-  deadline,
-}: {
+export function streamAnswer(question: AnswerQuestion): Promise<AsyncIterable<string>> {
+  return stream(answerRequest(question));
+}
+
+/**
+ * The same answer for a visitor (the chat route): within the question's
+ * deadline, and written again by the next model if a stream breaks off
+ * (lib/llm answerBefore).
+ */
+export function answerForVisitor(question: AnswerQuestion & { deadline: Deadline }): AsyncIterable<AnswerEvent> {
+  return answerBefore(answerRequest(question), question.deadline);
+}
+
+interface AnswerQuestion {
   question: string;
   history: readonly ChatTurn[];
   retrieval: RetrievalResult;
   scope: Scope | undefined;
-  /** The time the question has left, when a visitor is waiting (the chat route). */
-  deadline?: Deadline;
-}): Promise<AsyncIterable<string>> {
-  return stream({
+}
+
+function answerRequest({ question, history, retrieval, scope }: AnswerQuestion): Omit<GenerateRequest, "model"> {
+  return {
     system: systemPrompt(getProfile(), process.env["CONTACT_PHONE"]),
     turns: [
       ...alternating(history.slice(-GUARDS.maxHistoryTurns)),
@@ -49,7 +56,7 @@ export function streamAnswer({
     ],
     maxTokens: GENERATION.maxTokens,
     temperature: GENERATION.temperature,
-  }, deadline);
+  };
 }
 
 /**

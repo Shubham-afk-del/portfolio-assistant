@@ -25,7 +25,7 @@ import { TraceArea, type TracePhase } from "./RetrievalTrace";
 import { SourceRail } from "./SourceRail";
 import { plainText, StreamingText } from "./StreamingText";
 import { SUGGESTIONS } from "./suggestions";
-import { textOf, type AssistantMessage } from "./types";
+import { restartsOf, textOf, type AssistantMessage } from "./types";
 
 /** A question's flight from where it was asked to its place in the transcript. */
 const FLIGHT_MS = 720;
@@ -195,6 +195,8 @@ export function AssistantTurn({
     [sources],
   );
   const text = message === undefined ? "" : textOf(message);
+  // Keys the answer, so one written again after a break animates in afresh.
+  const restarts = message === undefined ? 0 : restartsOf(message);
   const writing = active && text !== "";
   const phase: TracePhase | null =
     trace === undefined
@@ -238,7 +240,7 @@ export function AssistantTurn({
 
             {text !== "" && (
               <div className={phase === null ? undefined : "mt-4"}>
-                <StreamingText text={text} streaming={writing} />
+                <StreamingText key={restarts} text={text} streaming={writing} />
               </div>
             )}
 
