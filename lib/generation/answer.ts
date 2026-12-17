@@ -1,4 +1,5 @@
 import { GENERATION, GUARDS } from "@/lib/config";
+import type { Deadline } from "@/lib/guards/deadline";
 import { stream, type ChatTurn } from "@/lib/llm";
 import { getProfile } from "@/lib/profile";
 import type { RetrievalResult, RetrievedHit } from "@/lib/retrieval/pipeline";
@@ -30,11 +31,14 @@ export function streamAnswer({
   history,
   retrieval,
   scope,
+  deadline,
 }: {
   question: string;
   history: readonly ChatTurn[];
   retrieval: RetrievalResult;
   scope: Scope | undefined;
+  /** The time the question has left, when a visitor is waiting (the chat route). */
+  deadline?: Deadline;
 }): Promise<AsyncIterable<string>> {
   return stream({
     system: systemPrompt(getProfile(), process.env["CONTACT_PHONE"]),
@@ -44,7 +48,7 @@ export function streamAnswer({
     ],
     maxTokens: GENERATION.maxTokens,
     temperature: GENERATION.temperature,
-  });
+  }, deadline);
 }
 
 /**

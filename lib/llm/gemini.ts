@@ -23,7 +23,8 @@ const RERANK_TIMEOUT_MS = 10_000;
 
 /**
  * The whole answer, not its first token: the timer runs until the stream
- * closes. Matches the chat route's 30 second limit.
+ * closes. The chat route passes its own, shorter limit from the time its
+ * question has left (lib/guards/deadline.ts); this is the cap without one.
  */
 const GENERATE_TIMEOUT_MS = 30_000;
 
@@ -128,7 +129,11 @@ function refusal(status: number, text: string): ProviderError {
 /**
  * Sends one request once the shared budget allows, and returns it once
  * accepted. `timeoutMs` bounds the whole exchange, body included; the
- * optional `acceptMs` bounds only the wait for the response to start.
+ * optional `acceptMs` bounds only the wait for the response to start, and
+ * `maxWaitMs` the wait in the client's own rate-limit queue before it. A
+ * request with `maxWaitMs` has a visitor waiting, so its time in the queue
+ * comes out of its other two limits; batch work waits for the quota and then
+ * gets its full time.
  */
 async function post(
   url: string,
@@ -136,23 +141,27 @@ async function post(
   tokens: number,
   timeoutMs: number,
   acceptMs?: number,
+  maxWaitMs?: number,
 ): Promise<Response> {
   const key = requireKey("GOOGLE_GENERATIVE_AI_API_KEY");
+  const queued = Date.now();
   return throttled("gemini", tokens, async () => {
+    const waited = maxWaitMs === undefined ? 0 : Date.now() - queued;
+    const startMs = acceptMs === undefined ? undefined : Math.max(1, acceptMs - waited);
     const accept = new AbortController();
     const timer =
-      acceptMs === undefined
+      startMs === undefined
         ? undefined
         : setTimeout(() => {
-            accept.abort(new Error(`no response within ${String(acceptMs)}ms`));
-          }, acceptMs);
+            accept.abort(new Error(`no response within ${String(startMs)}ms`));
+          }, startMs);
     let response: Response;
     try {
       response = await fetch(url, {
         method: "POST",
         headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
         body: JSON.stringify(body),
-        signal: AbortSignal.any([accept.signal, AbortSignal.timeout(timeoutMs)]),
+        signal: AbortSignal.any([accept.signal, AbortSignal.timeout(Math.max(1, timeoutMs - waited))]),
       });
     } catch (error) {
       // A timeout or a dropped connection: worth a retry, like a 5xx.
@@ -163,7 +172,7 @@ async function post(
 
     if (!response.ok) throw refusal(response.status, await response.text());
     return response;
-  });
+  }, maxWaitMs);
 }
 
 /** The answer's text in a response or a stream chunk, without thought summaries. */
@@ -280,7 +289,15 @@ function readGrades(json: GenerateResponse, count: number): number[] {
 export const gemini: LlmAdapter = {
   name: "gemini",
 
-  async stream({ model, system, turns, maxTokens, temperature }: GenerateRequest): Promise<AsyncIterable<string>> {
+  async stream({
+    model,
+    system,
+    turns,
+    maxTokens,
+    temperature,
+    timeoutMs,
+    acceptMs,
+  }: GenerateRequest): Promise<AsyncIterable<string>> {
     const response = await post(
       `${API_URL}/${model.model}:streamGenerateContent?alt=sse`,
       {
@@ -296,8 +313,9 @@ export const gemini: LlmAdapter = {
         },
       },
       estimateTokens(`${system}\n${turns.map((turn) => turn.text).join("\n")}`) + maxTokens,
-      GENERATE_TIMEOUT_MS,
-      ACCEPT_TIMEOUT_MS,
+      timeoutMs ?? GENERATE_TIMEOUT_MS,
+      acceptMs ?? ACCEPT_TIMEOUT_MS,
+      acceptMs,
     );
     return readStream(response);
   },
@@ -332,7 +350,7 @@ export const gemini: LlmAdapter = {
     }
   },
 
-  async rerank({ query, documents, topK, context }: RerankRequest): Promise<RerankResult[]> {
+  async rerank({ query, documents, topK, context, timeoutMs }: RerankRequest): Promise<RerankResult[]> {
     if (documents.length === 0) return [];
 
     const system = context === undefined ? GRADING : `${GRADING}\n\n${context}`;
@@ -365,7 +383,9 @@ export const gemini: LlmAdapter = {
         },
       },
       estimateTokens(`${system}\n${prompt}`) + maxOutputTokens,
-      RERANK_TIMEOUT_MS,
+      timeoutMs ?? RERANK_TIMEOUT_MS,
+      undefined,
+      timeoutMs,
     );
     const json = (await response.json()) as GenerateResponse;
 

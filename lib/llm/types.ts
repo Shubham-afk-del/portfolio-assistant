@@ -17,6 +17,8 @@ export interface EmbedRequest {
    * rate limit. Past it the call fails at once, with no retries.
    */
   maxWaitMs?: number;
+  /** Set when a visitor is waiting: the longest the request itself may take. */
+  timeoutMs?: number;
 }
 
 export interface EmbedResult {
@@ -48,6 +50,10 @@ export interface GenerateRequest {
   turns: readonly ChatTurn[];
   maxTokens: number;
   temperature: number;
+  /** The longest the whole answer may take; the adapter's own limit when unset. */
+  timeoutMs?: number;
+  /** The longest the answer may take to start; the adapter's own limit when unset. */
+  acceptMs?: number;
 }
 
 export interface JsonRequest {
@@ -70,6 +76,8 @@ export interface RerankRequest {
    * reads it; a cross-encoder scores (query, passage) pairs and ignores it.
    */
   context?: string;
+  /** The longest the request may take; the adapter's own limit when unset. */
+  timeoutMs?: number;
 }
 
 export interface RerankResult {

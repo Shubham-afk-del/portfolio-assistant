@@ -1,5 +1,6 @@
 import { MODELS, RETRIEVAL_CONFIG, type RetrievalConfig } from "@/lib/config";
 import { embed, rerank } from "@/lib/llm";
+import type { Deadline } from "@/lib/guards/deadline";
 import { getProfile } from "@/lib/profile";
 import { cosine, loadIndex } from "./index-store";
 import { bm25Search, chunkText, type LexicalHit } from "./lexical";
@@ -128,6 +129,13 @@ const QUERY_VECTORS_KEPT = 256;
  */
 const INTERACTIVE_EMBED_WAIT_MS = 2_500;
 
+/**
+ * And the request itself, for a visitor: Voyage normally answers in under a
+ * second, and an embedding that has not arrived in this long is better
+ * skipped for keyword search than waited on.
+ */
+const INTERACTIVE_EMBED_TIMEOUT_MS = 5_000;
+
 export async function retrieve(
   question: string,
   options: {
@@ -141,6 +149,12 @@ export async function retrieve(
      * keyword search instead of failing the question.
      */
     interactive?: boolean;
+    /**
+     * The time this question has left (the chat route). The reranker takes
+     * only what leaves room for the answer, and is skipped when that is too
+     * little, with the fused order standing in.
+     */
+    deadline?: Deadline;
   } = {},
 ): Promise<RetrievalResult> {
   const config = options.config ?? RETRIEVAL_CONFIG;
@@ -182,7 +196,9 @@ export async function retrieve(
         const { vectors } = await embed({
           input: [question],
           inputType: "query",
-          ...(options.interactive === true ? { maxWaitMs: INTERACTIVE_EMBED_WAIT_MS } : {}),
+          ...(options.interactive === true
+            ? { maxWaitMs: INTERACTIVE_EMBED_WAIT_MS, timeoutMs: INTERACTIVE_EMBED_TIMEOUT_MS }
+            : {}),
         });
         const first = vectors[0];
         if (first === undefined) throw new Error("no embedding returned");
@@ -254,7 +270,7 @@ export async function retrieve(
           ),
           topK: candidates.length,
           context: rerankContext(index),
-        }),
+        }, options.deadline),
       );
       ranking = graded.flatMap(({ index: position, score }) => {
         const chunk = candidates[position];
