@@ -1,4 +1,5 @@
 import { MODELS } from "@/lib/config";
+import { type Deadline, DeadlineError } from "@/lib/guards/deadline";
 import { gemini } from "./gemini";
 import { voyage } from "./voyage";
 import { groq } from "./groq";
@@ -104,6 +105,13 @@ function worthAnotherModel(error: unknown): error is ProviderError {
   return error instanceof ProviderError && (error.retryable || error.status === 429);
 }
 
+/** The longest an answer model may take to start, as in gemini.ts. */
+const ACCEPT_CAP_MS = 12_000;
+/** Below this an answer model is not worth starting: a cold model rarely starts sooner. */
+const MIN_ACCEPT_MS = 2_000;
+/** Kept back when a model starts, so an answer that starts can also finish. */
+const ANSWER_RESERVE_MS = 4_000;
+
 /**
  * Retries cover the request being accepted, not the answer once it is
  * streaming: half an answer cannot be taken back from the visitor's screen.
@@ -112,9 +120,18 @@ function worthAnotherModel(error: unknown): error is ProviderError {
  * back to the same one, since an overloaded free model is more likely to stay
  * overloaded for the next second than to recover in it: Flash-Lite, then
  * Flash, then 3.1 Flash-Lite (lib/config.ts says why each).
+ *
+ * With a deadline (the chat route), each model gets one attempt and only the
+ * time left: it must start within what remains after a reserve for the
+ * answer itself, the whole answer must end by the deadline, and a model that
+ * would not fit is not tried. The route then writes its own notice in time.
  */
-export async function stream(request: Omit<GenerateRequest, "model">): Promise<AsyncIterable<string>> {
+export async function stream(
+  request: Omit<GenerateRequest, "model">,
+  deadline?: Deadline,
+): Promise<AsyncIterable<string>> {
   if (gemini.stream === undefined) throw new Error("gemini adapter has no stream");
+  if (deadline !== undefined) return streamBefore(request, deadline);
   try {
     return await gemini.stream({ ...request, model: MODELS.generate });
   } catch (error) {
@@ -138,6 +155,27 @@ export async function stream(request: Omit<GenerateRequest, "model">): Promise<A
   );
 }
 
+async function streamBefore(
+  request: Omit<GenerateRequest, "model">,
+  deadline: Deadline,
+): Promise<AsyncIterable<string>> {
+  const models = [MODELS.generate, MODELS.generateFallback, MODELS.generateLastResort];
+  let lastError: unknown = new DeadlineError("no time left to start an answer");
+  for (const [i, model] of models.entries()) {
+    const acceptMs = deadline.allow(ACCEPT_CAP_MS, ANSWER_RESERVE_MS);
+    if (acceptMs < MIN_ACCEPT_MS) break;
+    try {
+      return await gemini.stream!({ ...request, model, acceptMs, timeoutMs: deadline.remaining() });
+    } catch (error) {
+      if (!worthAnotherModel(error)) throw error;
+      lastError = error;
+      const next = models[i + 1];
+      if (next !== undefined) console.warn(`  generate falling back to ${next.model} (${String(error)})`);
+    }
+  }
+  throw lastError;
+}
+
 /**
  * The eval judge. Batch work, so it waits out a busy model with the longest
  * schedule rather than failing over: a judgement from a different model
@@ -148,8 +186,25 @@ export function judge(request: Omit<JsonRequest, "model">): Promise<unknown> {
   return withRetry("judge", () => gemini.json!({ ...request, model: MODELS.judge }), JUDGE_DELAYS);
 }
 
-export function rerank(request: RerankRequest): Promise<RerankResult[]> {
+/** The longest a rerank may take, as in gemini.ts. */
+const RERANK_CAP_MS = 10_000;
+/** Below this a rerank is skipped: the fused order stands in, and the pipeline says so. */
+const MIN_RERANK_MS = 1_500;
+/** Kept back for the answer while the reranker runs: one model's start, and the answer. */
+const RERANK_RESERVE_MS = ACCEPT_CAP_MS + ANSWER_RESERVE_MS;
+
+/**
+ * With a deadline, one attempt in the time left after the answer's reserve:
+ * a late grade is worth less than an answer, and the pipeline falls back to
+ * the fused order when the reranker fails.
+ */
+export function rerank(request: RerankRequest, deadline?: Deadline): Promise<RerankResult[]> {
   const adapter = MODELS.rerank.provider === "gemini" ? gemini : voyage;
   if (adapter.rerank === undefined) throw new Error(`${adapter.name} adapter has no rerank`);
-  return withRetry("rerank", () => adapter.rerank!(request), INTERACTIVE_DELAYS);
+  if (deadline === undefined) return withRetry("rerank", () => adapter.rerank!(request), INTERACTIVE_DELAYS);
+  const timeoutMs = deadline.allow(RERANK_CAP_MS, RERANK_RESERVE_MS);
+  if (timeoutMs < MIN_RERANK_MS) {
+    return Promise.reject(new DeadlineError("no time left to rerank"));
+  }
+  return adapter.rerank({ ...request, timeoutMs });
 }

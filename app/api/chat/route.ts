@@ -2,13 +2,28 @@ import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
 import { GUARDS } from "@/lib/config";
 import { streamAnswer } from "@/lib/generation/answer";
 import { classifyScope } from "@/lib/generation/scope";
+import { createDeadline, untilDeadline } from "@/lib/guards/deadline";
 import { questionLimiter, visitorOf } from "@/lib/guards/rate-limit";
 import type { ChatTurn } from "@/lib/llm";
 import { getProfile } from "@/lib/profile";
 import { retrieve } from "@/lib/retrieval/pipeline";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+/**
+ * Well inside the Hobby plan's 300 seconds under Fluid compute, and long
+ * enough for the answer chain to reach its third model on a day when Gemini
+ * answers "high demand". The question's own budget (ANSWER_BUDGET_MS) is
+ * shorter, so the route always ends before this does.
+ */
+export const maxDuration = 60;
+
+/**
+ * Everything from the question to the last word, kept 10 seconds inside
+ * maxDuration: when time runs out, the route still has time to write its own
+ * notice, instead of the platform stopping the function after the sources
+ * and before any answer (seen on 17 Dec 2026 at 30.2 seconds).
+ */
+const ANSWER_BUDGET_MS = 50_000;
 
 /**
  * Retrieval, then a generated answer grounded in what it found.
@@ -96,6 +111,7 @@ function minutes(seconds: number): string {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  const deadline = createDeadline(ANSWER_BUDGET_MS);
   if (Number(request.headers.get("content-length") ?? 0) > GUARDS.maxRequestBytes) {
     return new Response("Request too large.", { status: 413 });
   }
@@ -128,7 +144,7 @@ export async function POST(request: Request): Promise<Response> {
     execute: async ({ writer }) => {
       const history = historyBefore(body.messages ?? []);
       const [result, scope] = await Promise.all([
-        retrieve(question, { interactive: true }),
+        retrieve(question, { interactive: true, deadline }),
         classifyScope(getProfile().preferred_name, question, history),
       ]);
       for (const reason of result.degraded) console.warn(`retrieval degraded: ${reason}`);
@@ -172,8 +188,8 @@ export async function POST(request: Request): Promise<Response> {
       writer.write({ type: "text-start", id });
       let wrote = false;
       try {
-        const answer = await streamAnswer({ question, history, retrieval: result, scope });
-        for await (const delta of answer) {
+        const answer = await streamAnswer({ question, history, retrieval: result, scope, deadline });
+        for await (const delta of untilDeadline(answer, deadline)) {
           writer.write({ type: "text-delta", id, delta });
           wrote = true;
         }

@@ -49,16 +49,29 @@ interface VoyageRerankResponse {
   data: { index: number; relevance_score: number }[];
 }
 
-async function post<T>(url: string, body: unknown, tokens: number, maxWaitMs?: number): Promise<T> {
+async function post<T>(
+  url: string,
+  body: unknown,
+  tokens: number,
+  maxWaitMs?: number,
+  timeoutMs?: number,
+): Promise<T> {
   return throttled("voyage", tokens, async () => {
-    const response = await fetch(url, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${requireKey("VOYAGE_API_KEY")}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-    });
+    let response: Response;
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${requireKey("VOYAGE_API_KEY")}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(body),
+        ...(timeoutMs === undefined ? {} : { signal: AbortSignal.timeout(timeoutMs) }),
+      });
+    } catch (error) {
+      // A timeout or a dropped connection: worth a retry, like a 5xx.
+      throw new ProviderError(`voyage request failed: ${String(error)}`, 504, true);
+    }
 
     if (!response.ok) {
       throw new ProviderError(
@@ -76,7 +89,7 @@ async function post<T>(url: string, body: unknown, tokens: number, maxWaitMs?: n
 export const voyage: LlmAdapter = {
   name: "voyage",
 
-  async embed({ input, inputType, maxWaitMs }: EmbedRequest): Promise<EmbedResult> {
+  async embed({ input, inputType, maxWaitMs, timeoutMs }: EmbedRequest): Promise<EmbedResult> {
     const vectors: number[][] = [];
     let tokens = 0;
 
@@ -89,6 +102,7 @@ export const voyage: LlmAdapter = {
         { input: batch, model: MODELS.embed.model, input_type: inputType },
         batch.reduce((total, item) => total + estimateTokens(item), 0),
         maxWaitMs,
+        timeoutMs,
       );
 
       for (const row of json.data) {

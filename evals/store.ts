@@ -2,7 +2,9 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { GENERATION, MODELS, RETRIEVAL_CONFIG } from "@/lib/config";
-import { offTopicNote } from "@/lib/generation/prompt";
+import { asksWhatYouAre } from "@/lib/generation/identity";
+import { identityNote, offTopicNote } from "@/lib/generation/prompt";
+import { getProfile } from "@/lib/profile";
 import { GRADING } from "@/lib/llm/gemini";
 import type { CorpusIndex } from "@/lib/retrieval/types";
 import { JUDGE_SYSTEM } from "./judge";
@@ -51,10 +53,10 @@ export function save(path: string, data: object): void {
 /**
  * Everything that shapes an answer: the retrieval config, the models that
  * retrieve and write (not the judge), the generation settings, the full
- * system prompt, the note sent beside a question the scope check calls
- * general, the reranker's instructions and the index build. The note is
- * keyed by its wording, with a stand-in for the name, which the system
- * prompt already carries; until 15 Oct 2026 it was not keyed at all, so
+ * system prompt, the notes sent beside a question (for one the scope check
+ * calls general, and for one asking what the assistant is), the reranker's
+ * instructions and the index build. A note is keyed by its wording, with a
+ * stand-in for the name, which the system prompt already carries; until 15 Oct 2026 it was not keyed at all, so
  * rewording it alone would have reused answers written under the old words.
  * Not the scope check's instructions: what reaches the answer is the check's
  * verdict, which answerKey carries, so rewording the check regenerates only
@@ -69,14 +71,20 @@ export function answerRunKey(system: string, index: CorpusIndex): string {
       GENERATION,
       system,
       scopeNote: offTopicNote("{name}"),
+      identityNote: identityNote("{name}"),
       rerank: GRADING,
       index: index.builtAt,
     }),
   );
 }
 
+/**
+ * Whether the identity note goes beside the question is part of the key, so
+ * a change to identity.ts regenerates the answers whose verdict it changes.
+ */
 export function answerKey(runKey: string, question: string, scope: string | undefined): string {
-  return sha(`${runKey}\n${question}\n${scope ?? "none"}`);
+  const identity = asksWhatYouAre(question, getProfile().preferred_name) ? "\nidentity" : "";
+  return sha(`${runKey}\n${question}\n${scope ?? "none"}${identity}`);
 }
 
 /** A verdict is cached on the scope check's own instructions: reworded, it asks again. */
