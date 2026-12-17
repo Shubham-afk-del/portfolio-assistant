@@ -1,8 +1,8 @@
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
 import { GUARDS } from "@/lib/config";
-import { streamAnswer } from "@/lib/generation/answer";
+import { answerForVisitor } from "@/lib/generation/answer";
 import { classifyScope } from "@/lib/generation/scope";
-import { createDeadline, untilDeadline } from "@/lib/guards/deadline";
+import { createDeadline } from "@/lib/guards/deadline";
 import { questionLimiter, visitorOf } from "@/lib/guards/rate-limit";
 import type { ChatTurn } from "@/lib/llm";
 import { getProfile } from "@/lib/profile";
@@ -77,7 +77,12 @@ function historyBefore(messages: IncomingMessage[]): ChatTurn[] {
   const lastUser = messages.map((message) => message.role).lastIndexOf("user");
   return messages.slice(0, Math.max(lastUser, 0)).flatMap((message) => {
     if (message.role !== "user" && message.role !== "assistant") return [];
-    const text = (message.parts ?? [])
+    const parts = message.parts ?? [];
+    // An answer that broke off and was written again (a data-restart part)
+    // counts from its last restart, as the page shows it.
+    const restart = parts.map((part) => part.type).lastIndexOf("data-restart");
+    const text = parts
+      .slice(restart + 1)
       .filter((part) => part.type === "text")
       .map((part) => part.text ?? "")
       .join(" ")
@@ -184,13 +189,30 @@ export async function POST(request: Request): Promise<Response> {
         },
       });
 
-      const id = "answer";
+      /**
+       * The answer, in one text part, or in a new one each time a model's
+       * answer breaks off and the next model writes it again. A data-restart
+       * part between them tells the page to drop the text before it
+       * (components/chat/types.ts textOf). It carries why the answer broke, so
+       * a live test can read the cause from the stream.
+       */
+      let restarts = 0;
+      let id = "answer";
       writer.write({ type: "text-start", id });
       let wrote = false;
       try {
-        const answer = await streamAnswer({ question, history, retrieval: result, scope, deadline });
-        for await (const delta of untilDeadline(answer, deadline)) {
-          writer.write({ type: "text-delta", id, delta });
+        for await (const event of answerForVisitor({ question, history, retrieval: result, scope, deadline })) {
+          if (event.type === "restart") {
+            console.warn(`answer restarted on ${event.model}: ${event.reason}`);
+            writer.write({ type: "text-end", id });
+            writer.write({ type: "data-restart", data: { model: event.model, reason: event.reason } });
+            restarts += 1;
+            id = `answer-${String(restarts)}`;
+            writer.write({ type: "text-start", id });
+            wrote = false;
+            continue;
+          }
+          writer.write({ type: "text-delta", id, delta: event.text });
           wrote = true;
         }
       } catch (error) {

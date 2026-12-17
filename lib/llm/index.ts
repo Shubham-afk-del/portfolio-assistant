@@ -1,5 +1,5 @@
 import { MODELS } from "@/lib/config";
-import { type Deadline, DeadlineError } from "@/lib/guards/deadline";
+import { type Deadline, DeadlineError, untilDeadline } from "@/lib/guards/deadline";
 import { gemini } from "./gemini";
 import { voyage } from "./voyage";
 import { groq } from "./groq";
@@ -121,17 +121,11 @@ const ANSWER_RESERVE_MS = 4_000;
  * overloaded for the next second than to recover in it: Flash-Lite, then
  * Flash, then 3.1 Flash-Lite (lib/config.ts says why each).
  *
- * With a deadline (the chat route), each model gets one attempt and only the
- * time left: it must start within what remains after a reserve for the
- * answer itself, the whole answer must end by the deadline, and a model that
- * would not fit is not tried. The route then writes its own notice in time.
+ * This is the path with no visitor waiting (the evals). The chat route uses
+ * answerBefore, below.
  */
-export async function stream(
-  request: Omit<GenerateRequest, "model">,
-  deadline?: Deadline,
-): Promise<AsyncIterable<string>> {
+export async function stream(request: Omit<GenerateRequest, "model">): Promise<AsyncIterable<string>> {
   if (gemini.stream === undefined) throw new Error("gemini adapter has no stream");
-  if (deadline !== undefined) return streamBefore(request, deadline);
   try {
     return await gemini.stream({ ...request, model: MODELS.generate });
   } catch (error) {
@@ -155,22 +149,89 @@ export async function stream(
   );
 }
 
-async function streamBefore(
+/** What a visitor's answer is made of: its words, and a mark where it starts over. */
+export type AnswerEvent =
+  | { type: "text"; text: string }
+  | {
+      type: "restart";
+      /** The model that writes the answer again. */
+      model: string;
+      /** Why the answer already on screen broke off. */
+      reason: string;
+    };
+
+type AnswerModel = GenerateRequest["model"];
+
+/**
+ * A visitor's answer, under the question's deadline (the chat route). Each
+ * model gets one attempt and only the time left: it must start within what
+ * remains after a reserve for the answer itself, the whole answer must end by
+ * the deadline, and a model that would not fit is not tried.
+ *
+ * A stream can also break after it has started: under load Gemini closed
+ * answers mid-sentence (17 Dec 2026, live, about 430 characters in). While
+ * time is left that is not the end of the question: the next model writes the
+ * whole answer again, and a restart event, sent just before its first words,
+ * tells the route to drop the text already shown. The restart waits for those
+ * words so that, if no other model answers, the broken text stays on screen
+ * with the route's cut-off notice instead of vanishing. Running out of time
+ * ends the answer with DeadlineError, which the route turns into its notice.
+ */
+export function answerBefore(
   request: Omit<GenerateRequest, "model">,
   deadline: Deadline,
-): Promise<AsyncIterable<string>> {
-  const models = [MODELS.generate, MODELS.generateFallback, MODELS.generateLastResort];
+): AsyncGenerator<AnswerEvent> {
+  if (gemini.stream === undefined) throw new Error("gemini adapter has no stream");
+  return restartingAnswer(
+    [MODELS.generate, MODELS.generateFallback, MODELS.generateLastResort],
+    (model, limits) => gemini.stream!({ ...request, model, ...limits }),
+    deadline,
+  );
+}
+
+/**
+ * The model chain behind answerBefore, with the way a model is started passed
+ * in, so its tests can break streams on purpose.
+ */
+export async function* restartingAnswer(
+  models: readonly AnswerModel[],
+  start: (model: AnswerModel, limits: { acceptMs: number; timeoutMs: number }) => Promise<AsyncIterable<string>>,
+  deadline: Deadline,
+): AsyncGenerator<AnswerEvent> {
   let lastError: unknown = new DeadlineError("no time left to start an answer");
+  // Why the text on screen broke off, until another model's words replace it.
+  let broken: string | undefined;
   for (const [i, model] of models.entries()) {
     const acceptMs = deadline.allow(ACCEPT_CAP_MS, ANSWER_RESERVE_MS);
     if (acceptMs < MIN_ACCEPT_MS) break;
+    const next = models[i + 1]?.model;
+
+    let answer: AsyncIterable<string>;
     try {
-      return await gemini.stream!({ ...request, model, acceptMs, timeoutMs: deadline.remaining() });
+      answer = await start(model, { acceptMs, timeoutMs: deadline.remaining() });
     } catch (error) {
       if (!worthAnotherModel(error)) throw error;
       lastError = error;
-      const next = models[i + 1];
-      if (next !== undefined) console.warn(`  generate falling back to ${next.model} (${String(error)})`);
+      if (next !== undefined) console.warn(`  generate falling back to ${next} (${String(error)})`);
+      continue;
+    }
+
+    let wrote = false;
+    try {
+      for await (const text of untilDeadline(answer, deadline)) {
+        if (!wrote && broken !== undefined) {
+          yield { type: "restart", model: model.model, reason: broken };
+          broken = undefined;
+        }
+        wrote = true;
+        yield { type: "text", text };
+      }
+      return;
+    } catch (error) {
+      if (error instanceof DeadlineError) throw error;
+      lastError = error;
+      if (wrote) broken = String(error);
+      if (next !== undefined) console.warn(`  answer from ${model.model} broke off, starting over on ${next} (${String(error)})`);
     }
   }
   throw lastError;
