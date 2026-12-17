@@ -178,13 +178,25 @@ function textOf(json: GenerateResponse): string {
  * Reads `streamGenerateContent?alt=sse`: server-sent events, each a `data:`
  * line holding the next slice of the answer, separated by blank lines.
  * Google ends lines with CRLF, so a parser splitting on "\n\n" alone reads
- * nothing until the stream closes.
+ * nothing until the stream closes. Exported for its tests.
  */
-async function* readStream(response: Response): AsyncGenerator<string> {
-  if (response.body === null) return;
+export async function* readStream(response: Response): AsyncGenerator<string> {
+  if (response.body === null) {
+    throw new ProviderError("gemini stream had no body", 502, false);
+  }
   const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
   let buffer = "";
   let finish: string | undefined;
+
+  function* parse(event: string): Generator<string> {
+    for (const line of event.split(/\r?\n/)) {
+      if (!line.startsWith("data:")) continue;
+      const chunk = JSON.parse(line.slice(5)) as GenerateResponse;
+      finish = chunk.candidates?.[0]?.finishReason ?? finish;
+      const text = textOf(chunk);
+      if (text !== "") yield text;
+    }
+  }
 
   for (;;) {
     const { done, value } = await reader.read();
@@ -193,19 +205,21 @@ async function* readStream(response: Response): AsyncGenerator<string> {
     for (let end = /\r?\n\r?\n/.exec(buffer); end !== null; end = /\r?\n\r?\n/.exec(buffer)) {
       const event = buffer.slice(0, end.index);
       buffer = buffer.slice(end.index + end[0].length);
-      for (const line of event.split(/\r?\n/)) {
-        if (!line.startsWith("data:")) continue;
-        const chunk = JSON.parse(line.slice(5)) as GenerateResponse;
-        finish = chunk.candidates?.[0]?.finishReason ?? finish;
-        const text = textOf(chunk);
-        if (text !== "") yield text;
-      }
+      yield* parse(event);
     }
   }
+  // A last event the server closed without a blank line after it.
+  if (buffer.trim() !== "") yield* parse(buffer);
 
-  // MAX_TOKENS still leaves a usable, if clipped, answer. A safety or
-  // recitation stop does not, and the caller has to know it was not a STOP.
-  if (finish !== undefined && finish !== "STOP" && finish !== "MAX_TOKENS") {
+  // Google sends a finish reason with the last slice of every complete
+  // answer. A stream that closes without one was cut, and showing what came
+  // as if it were the whole answer would hide that (seen on 17 Dec 2026,
+  // under "high demand"). MAX_TOKENS still leaves a usable, if clipped,
+  // answer; a safety or recitation stop does not.
+  if (finish === undefined) {
+    throw new ProviderError("gemini stream ended without a finish reason", 502, false);
+  }
+  if (finish !== "STOP" && finish !== "MAX_TOKENS") {
     throw new ProviderError(`gemini stopped the answer: ${finish}`, 502, false);
   }
 }
