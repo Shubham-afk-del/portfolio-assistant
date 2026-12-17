@@ -38,7 +38,7 @@ traces, or any timeout appearing in production error logs.
 
 ## 2. No vector database, and no database for the corpus at all
 
-The corpus is 150–300 chunks. At that size a vector database is a network round trip
+The corpus is 150 to 300 chunks. At that size a vector database is a network round trip
 we pay latency for and get nothing back from.
 
 **What runs instead.** Ingestion, locally or in the `ingest` Action, chunks,
@@ -153,12 +153,15 @@ becomes annoying.
 enough that retrieval is genuinely necessary, with a target of 150k to 500k
 tokens. Bolting retrieval onto a few thousand tokens is a tell.
 
-Where it stands (15 October 2026): **40 documents, 238 chunks, roughly 111,000
+Where it stands (10 December 2026): **41 documents, 245 chunks, roughly 113,500
 estimated tokens.** Written content (case studies, decision records, interview
-answers) is 7 documents of it; the rest is code and notebooks from an allowlist
+answers) is 9 documents of it; the rest is code and notebooks from an allowlist
 of six public repositories, which is where most of the volume is. It was 32
 documents, 111 chunks and about 50,500 tokens until three data science case
-studies (insurance fraud, employee retention, crop insurance in SQL) were added.
+studies (insurance fraud, employee retention, crop insurance in SQL) were added
+on 15 October, and the MSc dissertation's case study and one decision record
+joined them on 10 December. The dissertation's own code is not public yet, so it
+is not in the allowlist.
 
 That is about three quarters of the low end of the target. It is enough for
 retrieval to do real work, and the honest position on `/experiments` will be
