@@ -3,7 +3,8 @@ import type { Deadline } from "@/lib/guards/deadline";
 import { stream, type ChatTurn } from "@/lib/llm";
 import { getProfile } from "@/lib/profile";
 import type { RetrievalResult, RetrievedHit } from "@/lib/retrieval/pipeline";
-import { offTopicNote, systemPrompt, withPassages } from "./prompt";
+import { asksWhatYouAre } from "./identity";
+import { identityNote, offTopicNote, systemPrompt, withPassages } from "./prompt";
 import type { Scope } from "./scope";
 
 /**
@@ -56,7 +57,10 @@ export function streamAnswer({
  * judge checks an answer against exactly what its model saw.
  */
 export function questionTurn(question: string, retrieval: RetrievalResult, scope: Scope | undefined): string {
-  const note = scope === "general" ? offTopicNote(getProfile().preferred_name) : undefined;
+  const name = getProfile().preferred_name;
+  // An identity question is always answered, so its note wins over a verdict
+  // that the question is off topic.
+  const note = asksWhatYouAre(question, name) ? identityNote(name) : scope === "general" ? offTopicNote(name) : undefined;
   return withPassages(question, selectPassages(retrieval), note);
 }
 
