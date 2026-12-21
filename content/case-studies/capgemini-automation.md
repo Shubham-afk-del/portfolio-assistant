@@ -47,8 +47,8 @@ would not have been able to defend the decision if it had gone wrong once.
 ## What I chose
 
 A Python tool that read the ticket, used the internal model to turn the prose into a concrete
-proposed change, and then presented that proposal to me for approval. I checked it and applied
-it. The model never touched the directory.
+proposed change, and then presented that proposal to me for approval. I checked it, and once I
+approved it the script applied it. The model never touched the directory.
 
 The design principle was that the model does the interpretation, which is what it is good at,
 and I do the authorisation, which is what I was accountable for.
@@ -72,7 +72,7 @@ is two and a half years of my own time and nothing beyond that.
 
 **I did not measure how often it was right.** The approval step means I saw every proposal, so I
 had a free labelled dataset sitting in front of me every day: what the model proposed against
-what I actually applied. Logging that would have told me the acceptance rate, which kinds of
+what was actually applied. Logging that would have told me the acceptance rate, which kinds of
 request it misread, and whether the gap was closing. I would then have had an evidenced answer
 to "could this run unattended?" instead of an instinct. That is the same mistake as shipping a
 model without an eval set, and I made it before I knew that was the name for it.
