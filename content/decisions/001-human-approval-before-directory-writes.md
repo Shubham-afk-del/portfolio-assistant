@@ -41,7 +41,7 @@ rather than the approval step. I stayed accountable for every change, which was
 the point.
 
 What I did not see at the time: the approval step was a free labelled dataset. I
-saw every proposal next to what I actually applied, every day, and logged none of
+saw every proposal next to what was actually applied, every day, and logged none of
 it. With that log I could have reported an acceptance rate, found which request
 types it misread, and answered "could this run unattended?" with evidence instead
 of instinct. I was shipping a model with no eval set, before I knew that was the

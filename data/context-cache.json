@@ -271,5 +271,7 @@
   "0ddfcf6b80ef271a": "This code defines the server‑side load function for the individual note page in a SvelteKit application, ensuring only authenticated users can access their notes and providing the note data along with the user's categories for editing.",
   "fc65db5cb22d029a": "This code is the server‑side handler for the `/register` page in a SvelteKit application, validating form input, checking for duplicate usernames, hashing passwords with bcrypt, creating a new user record, logging the user in, and redirecting to the home page.",
   "5f2c124cea82a466": "This excerpt is from the server-side script for the protected Settings page in a SvelteKit application, handling category management and account deletion for the signed-in user.",
-  "1d7fbcf2f32f33bc": "This excerpt is the entire content of the `vite.config.js` file for the SvelteKit project `Notes_App_AE2`, configuring Vite to use the SvelteKit plugin with the auto adapter and Vite preprocess."
+  "1d7fbcf2f32f33bc": "This excerpt is the entire content of the `vite.config.js` file for the SvelteKit project `Notes_App_AE2`, configuring Vite to use the SvelteKit plugin with the auto adapter and Vite preprocess.",
+  "f240ab13fe714206": "This excerpt is from a Capgemini case study describing how a Python tool used an internal language model to interpret Active Directory access requests, draft changes, and then presented those drafts for human approval before applying them.",
+  "1470d64bc44ae168": "The decision document explains how Capgemini implemented a human‑in‑the‑loop approval step for a language model that translates ServiceNow access request tickets into Active Directory changes, describing the rationale, alternatives, and observed time savings."
 }
