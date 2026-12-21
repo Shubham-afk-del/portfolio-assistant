@@ -52,6 +52,10 @@ availability:
   #     Graduate visa application has been made
   #   - permanent full-time work on applying for the Graduate Route, once the
   #     course is completed
+  # 21 Dec 2026: "two years" changed to 18 months. gov.uk/graduate-visa says a
+  # Graduate visa lasts 2 years if you apply on or before 31 December 2026 and
+  # 18 months if you apply on or after 1 January 2027. He applies after the MSc
+  # ends in January 2027. "unrestricted" dropped: gov.uk says "most jobs".
   notes: >-
     Open to AI and ML internships, including a summer 2027 internship or an
     industrial placement where it forms an assessed part of the programme, and
@@ -60,21 +64,22 @@ availability:
     MSc completes January 2027. Current permission is a Student visa valid until
     4 May 2027, which allows up to 20 hours of work a week in term time and full
     time during university holidays. For a permanent full-time role from
-    graduation I would apply for the Graduate Route, which grants two years of
-    unrestricted UK work with no sponsorship required. That application has not
-    been made yet.
+    graduation I would apply for the Graduate Route, which grants 18 months of
+    UK work with no sponsorship required. That application has not been made
+    yet.
 
 work_authorization:
   disclose: true
   # Drafted from the eVisa on file, 18 Sep 2026, and pending the owner's
   # approval of the wording. Nationality is deliberately left out: a recruiter
   # needs to know the right to work, not where it comes from.
+  # 21 Dec 2026: "two years" changed to 18 months, for the reason given under
+  # availability.notes above.
   statement: >-
     I'm in the UK on a Student visa valid until 4 May 2027, which allows up to
     20 hours of work a week in term time and full time during university
     holidays. From graduation in January 2027 I intend to apply for the Graduate
-    Route, which would give two years of unrestricted UK work with no
-    sponsorship required.
+    Route, which would give 18 months of UK work with no sponsorship required.
 
 locations_considered:
   - London
