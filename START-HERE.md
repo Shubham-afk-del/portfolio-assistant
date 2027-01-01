@@ -13,7 +13,6 @@ your-repo/
   SPEC-ADDENDUM-ESCALATION.md ← Telegram human-in-the-loop feature
   ZERO-COST-STACK.md          ← free infrastructure
   PHASE-0.md                  ← what to build first
-  INTAKE.md                   ← for you, not for Claude Code
   content/profile.yaml        ← pre-filled from your résumé; fill the TODOs
   lib/schema.ts
   lib/config.ts
@@ -35,11 +34,6 @@ git init && git add . && git commit -m "specs and profile"
 The specs say this themselves, and so does the kickoff prompt. It's repeated here because
 precedence is the thing that gets lost.
 
-## The file that isn't for Claude Code
-
-`INTAKE.md` is your worksheet. It lists what still needs deciding or writing, in priority
-order. Claude Code can read it harmlessly, but it's addressed to you.
-
 ## Build order
 
 Phase 0 is in `PHASE-0.md`. Phases 1–10 are in `SPEC-v2-ML-OVERLAY.md` §19 — that list
@@ -53,8 +47,8 @@ worth showing.
 ## Before Phase 1
 
 Phase 1 ingests your written content. If `content/case-studies/` is empty, Phase 1 is
-untestable and Phase 4's ablation is meaningless. Write these first, structure in
-INTAKE.md §4:
+untestable and Phase 4's ablation is meaningless. Write these first, in this order:
+problem, constraints, options, choice, result with numbers, what I would do differently.
 
 - `content/case-studies/delivery-time-prediction.md`
 - `content/case-studies/nyc-taxis-eda.md`

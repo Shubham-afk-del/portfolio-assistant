@@ -205,11 +205,7 @@ export const CORPUS_SOURCES = {
       why: "Crop insurance analysis in MySQL, and the only SQL on the profile.",
     },
     // Deliberately absent: University-Assignment--Community-Vaccination-Tracker.
-    // It is a fork, and which lines are the owner's cannot be established from
-    // the repository. Ingesting it would let the assistant answer questions
-    // about code he may not have written, which is the one thing this system
-    // must never do. INTAKE §8 asks for the same thing from the other side:
-    // make the contribution explicit in its README, or un-fork it.
+    // It is a fork, so it stays out until its README says who wrote which part.
   ] satisfies GithubSource[],
 
   /** Extensions worth retrieving. Everything else in a tree is ignored. */
