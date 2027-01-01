@@ -43,19 +43,7 @@ availability:
   # Changed by the owner on 10 Oct 2026 from June 2027: the MSc completes in
   # January 2027.
   full_time_from: 2027-02
-  # Rewritten 18 Sep 2026 against the eVisa on file (Student leave, 29 Dec 2025
-  # to 4 May 2027). The previous wording asserted the Graduate Route as though
-  # already held. Verified conditions of the current status:
-  #   - up to 20 hours/week during term time, full-time in holidays
-  #   - a placement is permitted where it is a compulsory, assessed part of the course
-  #   - cannot fill a permanent full-time vacancy until a Skilled Worker or
-  #     Graduate visa application has been made
-  #   - permanent full-time work on applying for the Graduate Route, once the
-  #     course is completed
-  # 21 Dec 2026: "two years" changed to 18 months. gov.uk/graduate-visa says a
-  # Graduate visa lasts 2 years if you apply on or before 31 December 2026 and
-  # 18 months if you apply on or after 1 January 2027. He applies after the MSc
-  # ends in January 2027. "unrestricted" dropped: gov.uk says "most jobs".
+  # Right-to-work wording checked against gov.uk on 21 Dec 2026.
   notes: >-
     Open to AI and ML internships, including a summer 2027 internship or an
     industrial placement where it forms an assessed part of the programme, and
@@ -70,11 +58,7 @@ availability:
 
 work_authorization:
   disclose: true
-  # Drafted from the eVisa on file, 18 Sep 2026, and pending the owner's
-  # approval of the wording. Nationality is deliberately left out: a recruiter
-  # needs to know the right to work, not where it comes from.
-  # 21 Dec 2026: "two years" changed to 18 months, for the reason given under
-  # availability.notes above.
+  # Right-to-work wording checked against gov.uk on 21 Dec 2026.
   statement: >-
     I'm in the UK on a Student visa valid until 4 May 2027, which allows up to
     20 hours of work a week in term time and full time during university
@@ -109,14 +93,12 @@ summary: >-
   measured rather than asserted.
 
 # ---------------------------------------------------------------------------
-# Skills — evidence pre-filled from your résumé. Levels are yours.
+# Skills, each with its evidence.
 # expert = could lead others | strong = production, independent
 # working = shipped something real | familiar = coursework or tutorials only
 # ---------------------------------------------------------------------------
 skills:
-  # Levels set 18 Sep 2026 against the evidence actually on file. Years are
-  # filled only where they follow from the employment dates; the rest are
-  # TODO(owner) rather than estimated.
+  # Years are filled only where they follow from the employment dates.
   - name: Python
     level: working
     evidence: >-
@@ -200,8 +182,7 @@ skills:
     level: familiar
     evidence: "BCA and diploma coursework only."
 
-  # Enterprise IT. Three years of production incident response is real
-  # experience and these are the strongest calibrated rows on the profile.
+  # Enterprise IT.
   - name: ServiceNow
     level: strong
     evidence: >-
@@ -220,11 +201,6 @@ skills:
       Case management for Netgear and Orbi support at Tech Mahindra, August 2022
       to June 2023.
 
-  # Added 9 Oct 2026 at the owner's request, and set to `working` the same day
-  # on his correction: he is building these, not studying them, and INTAKE.md
-  # defines working as "shipped something real" and familiar as "coursework or
-  # tutorials only". `strong` (production, independent) is the next step, once
-  # this assistant is deployed and its evals are published.
   - name: Agentic AI
     level: working
     evidence: >-
@@ -271,13 +247,7 @@ experience:
     start: 2023-06
     end: 2025-12
     location: Noida, India
-    # Verified against the relieving cum experience letter, 19 Dec 2025
-    # (ref 9464608252): joined 28 Jun 2023, relieved 18 Dec 2025, emp code
-    # 46321722, designation on the letter is "Sr Analyst", local grade A5.
-    # NOTE: the letter's DOJ (28 Jun 2023) is two days BEFORE the Tech Mahindra
-    # last working day (30 Jun 2023). Anyone verifying both letters sees a
-    # three-day overlap. TODO(owner): decide the one-line explanation now
-    # rather than in an interview.
+    # Dates as on the experience letter.
     stack: [Python, ServiceNow, Active Directory, Tanium, Bomgar]
     highlights:
       - Technical bridge between front-line operations and development teams, translating business requirements into technical solutions.
@@ -285,17 +255,13 @@ experience:
       - Automated repetitive reporting tasks in Python, reducing manual effort in incident tracking and follow-up.
       - Administered user accounts, access permissions and endpoint compliance across enterprise environments.
       - Onboarded and mentored 10+ new team members on tools and support procedures.
-    # TODO(owner): quantify the automation. Hours saved per week? How many people used it?
-    # This is your only production Python and it currently has no numbers attached.
 
   - company: Tech Mahindra (IBU TAC)
     role: Associate Technical Support
     start: 2022-08
     end: 2023-06
     location: Noida, India
-    # Verified against the service and relieving letters, 27 Nov 2024
-    # (ref BPS/HR/2024/899271): 26 Aug 2022 to 30 Jun 2023, designation
-    # "Associate-Technical Support", band U1, circle IBU TAC.
+    # Dates as on the service letter.
     stack: [Salesforce CRM]
     highlights:
       - Technical support for Netgear and Orbi networking devices, resolving complex configuration and connectivity issues.
@@ -307,24 +273,16 @@ experience:
     start: 2021-08
     end: 2022-05
     location: Remote, India
-    # Remote (work from home), per the owner on 17 Oct 2026.
-    # Verified against the service letter, 2 Dec 2022 (ref BPS/HR/2022/769061):
-    # 6 Aug 2021 to 18 May 2022, designation "Associate-Customer Support",
-    # band U1, circle BSGDOM1. Location not stated on the letter.
-    # The gap INTAKE §7 asks about is 18 May 2022 to 26 Aug 2022, ~14 weeks.
+    # Worked from home. Dates as on the service letter.
     stack: [Kapture CRM]
     highlights:
       - Customer support for the JioMart e-commerce platform in a high-volume contact centre.
       - Tracked and resolved cases in Kapture CRM with accurate record keeping.
 
 education:
-  # Grades, dates and summaries added 9 Oct 2026 from the owner's LinkedIn and
-  # the certificates in his Documents/Education folder. Grades are written as
-  # the source states them and never converted to another scale.
+  # Grades are written as the source states them, never converted to another scale.
   - school: Northeastern University London
     credential: MSc Artificial Intelligence & Computer Science
-    # Jan 2026 per LinkedIn (was 2025); it matches the Student visa's start on
-    # 29 Dec 2025. Corrected by the owner on 9 Oct 2026: completes January 2027.
     start: 2026-01
     end: 2027-01
     status: in progress
@@ -345,9 +303,7 @@ education:
         Remembering: Refund Splitting and the Cost of Cumulative Guardrails in
         LLM Agents", submitted December 2026
   - school: IIIT Bangalore
-    # The credential as the certificate names it (awarded 28 Oct 2025). The
-    # grade is the CGPA on the upGrad scorecard (22 credits); the scorecard
-    # gives no overall percentage, so none is stated.
+    # The credential as the certificate names it.
     credential: Advanced Certificate Programme in Data Science (NLP specialisation)
     start: 2025-01
     end: 2025-10
@@ -360,9 +316,6 @@ education:
     url: https://www.credential.net/efab1f3c-19ad-47ea-bcd5-b5622395cf12
   - school: Chandigarh University
     credential: Bachelor of Computer Applications (BCA)
-    # Sep 2021 to Sep 2024 per LinkedIn. The degree certificate (issued 21 May
-    # 2025) gives the final examination as October 2024 and the CGPA, with no
-    # percentage.
     start: 2021-09
     end: 2024-09
     status: completed
@@ -376,33 +329,28 @@ education:
     start: 2018
     end: 2021
     status: completed
-    # 81% per LinkedIn; "first division" per the certificate (17 Aug 2022).
     grade: 81%, first division
     summary: >-
       Final-semester project: a program built on the Unity 3D platform that
       presents 3D images on a solid surface.
 
 certifications:
-  # Verified 9 Oct 2026 against each public page, which is also the `url` a
-  # recruiter can open. Three dates differ from the résumé PDF, which still
-  # shows the earlier years: the verification pages are authoritative.
+  # Each `url` is the public verification page.
   - name: Foundations of Responsible AI
     issuer: Northeastern University
-    date: 2026-01-08 # issued 8 Jan 2026 per the badge page; the résumé said 2024
+    date: 2026-01-08
     verified: true
     url: https://northeastern.badges.parchment.com/public/credentials/2SwtDky4TfKybl6qu58mPA
   - name: AWS Cloud Technical Essentials
     issuer: Amazon Web Services (Coursera)
-    date: 2025-04-14 # per Coursera's verification page; the résumé said 2023
+    date: 2025-04-14
     verified: true
     url: https://www.coursera.org/account/accomplishments/verify/JBMZ4IGOS4R4
   - name: Foundations of Cybersecurity
     issuer: Google (Coursera)
-    date: 2025-04-15 # per Coursera's verification page; the résumé said 2023
+    date: 2025-04-15
     verified: true
     url: https://www.coursera.org/account/accomplishments/verify/469LNC48LSDN
-  # The résumé lists this as "Python Programming, upGrad, 2022"; the owner
-  # confirmed on 9 Oct 2026 that it is this certificate, so that entry went.
   - name: Python Bootcamp
     issuer: upGrad
     date: 2025-03-31
